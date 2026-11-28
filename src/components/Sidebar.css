@@ -24,14 +24,28 @@
   border-top: 1px solid #355346;
   list-style: none;
 }
-.sidebar-items li {
+.sidebar-item {
   display: flex;
   align-items: center;
   gap: 11px;
+  width: 100%;
   min-height: 44px;
   padding: 8px 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
   font-size: 14px;
+  text-align: start;
+  text-decoration: none;
 }
+.sidebar-item:is(:hover, :active, [aria-current]) {
+  background: #234438;
+  color: #f0faf4;
+}
+.sidebar-item[aria-current] { font-weight: 700; }
+.sidebar-item:focus-visible { outline-color: var(--mint); }
 .sidebar-items svg {
   flex: 0 0 18px;
   width: 18px;

@@ -87,10 +87,22 @@ export function AuthProvider({ children }: PropsWithChildren) {
     if (resposta.status !== 201) throw new Error('A API não confirmou a criação da conta.');
   }
 
-  function logout() {
-    localStorage.removeItem(storageKey);
-    sessionStorage.removeItem(storageKey);
-    setSessao(null);
+  async function logout() {
+    const token = sessao?.token;
+    if (!token) return;
+
+    const resposta = await fetch(`${apiUrl}/auth/logout`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!resposta.ok && resposta.status !== 401) {
+      throw new Error('Não foi possível encerrar a sessão.');
+    }
+
+    if (localStorage.getItem(storageKey) === token) localStorage.removeItem(storageKey);
+    if (sessionStorage.getItem(storageKey) === token) sessionStorage.removeItem(storageKey);
+    setSessao((atual) => atual?.token === token ? null : atual);
   }
 
   return (

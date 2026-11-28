@@ -21,5 +21,5 @@ export type AuthContextValue = {
   token: string | null;
   login: (dados: LoginData, lembrar?: boolean) => Promise<User>;
   cadastrar: (dados: CadastroData) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 };

@@ -7,7 +7,6 @@ import './Login.css';
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
-  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
   const { login } = useAuth();
@@ -17,7 +16,6 @@ export default function Login() {
     event.preventDefault();
     if (enviando) return;
     const dados = new FormData(event.currentTarget);
-    setMessage('');
     setError('');
     setEnviando(true);
 
@@ -30,7 +28,7 @@ export default function Login() {
       if (user.role === 'ADMIN') navigate('/admin', { replace: true });
       else if (user.role === 'TECNICO') navigate('/tecnico/home', { replace: true });
       else if (user.role === 'GERENTE') navigate('/gerente/home', { replace: true });
-      else setMessage(`Bem-vindo ao portal, ${user.nome}.`);
+      else navigate('/perfil', { replace: true });
     } catch (erro) {
       setError(erro instanceof Error ? erro.message : 'Não foi possível entrar.');
     } finally {
@@ -65,7 +63,6 @@ export default function Login() {
           <label className="remember-me"><input type="checkbox" name="remember" /> Lembrar de mim</label>
           <button className="login-submit" type="submit" disabled={enviando}>{enviando ? 'Entrando…' : 'Acessar portal'} <span aria-hidden="true">→</span></button>
           {error && <p className="login-message" role="alert">{error}</p>}
-          {message && <p className="login-message" role="status">{message}</p>}
         </form>
         <p className="signup-prompt">Não tem uma conta? <Link to="/cadastro">Crie aqui</Link></p>
       </section>

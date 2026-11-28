@@ -94,7 +94,7 @@ export function FilaPedidos({ listarPedidos, nome, gerente, estadoPerfil, filtro
       <section className="home-orders" aria-labelledby="orders-title">
         <div className="home-section-heading">
           <div>
-            <h2 id="orders-title">{gerente ? 'Pedidos' : 'Meus pedidos'} {dados && <span className="home-count">{dados.page.totalElements}</span>}</h2>
+            <h2 id="orders-title" tabIndex={-1}>{gerente ? 'Pedidos' : 'Meus pedidos'} {dados && <span className="home-count">{dados.page.totalElements}</span>}</h2>
           </div>
         </div>
         <form className={filtroTecnico ? 'home-filters home-filters--team' : 'home-filters'} role="search" aria-label="Filtrar pedidos" onSubmit={aplicarFiltros} onReset={() => setConsulta(consultaInicial)}>
