@@ -52,6 +52,9 @@ export function GerenteProvider({ children, perfil }: PropsWithChildren<{ perfil
           body: JSON.stringify({ tecnicoId, preco }),
         });
       },
+      async finalizarPedido(id: string) {
+        await requisitar(`/pedidos/${encodeURIComponent(id)}/confirmar`, { method: 'POST' });
+      },
     };
   }, [perfil, token, user]);
 

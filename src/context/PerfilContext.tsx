@@ -1,27 +1,16 @@
 import { useEffect, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { Navigate } from 'react-router';
-import { apiUrl } from '../apiUrl';
 import type { User } from '../types/AuthTypes';
 import type { EstadoPerfil } from '../types/PerfilTypes';
 import { useAuth } from './useAuth';
 import { PerfilContext } from './usePerfil';
+import { consultarUsuarioAtual, lerUsuarioAtual } from './usuarioAtual';
 
 async function buscarPerfil(token: string, signal: AbortSignal): Promise<User> {
-  const resposta = await fetch(`${apiUrl}/usuarios/me`, {
-    method: 'GET',
-    headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
-    signal,
-  });
+  const resposta = await consultarUsuarioAtual(token, signal);
   if (!resposta.ok) throw new Error('Não foi possível consultar o perfil.');
-
-  const dados: Partial<User> | null = await resposta.json();
-  const { nome, email, role } = dados ?? {};
-  if (typeof nome !== 'string' || typeof email !== 'string' || typeof role !== 'string') {
-    throw new Error('A API retornou dados de perfil inválidos.');
-  }
-
-  return { nome, email, role };
+  return lerUsuarioAtual(resposta);
 }
 
 function PerfilDaSessao({ token, children }: PropsWithChildren<{ token: string }>) {

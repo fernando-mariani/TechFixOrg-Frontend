@@ -4,8 +4,40 @@
   min-height: 100svh;
 }
 
-.portal-layout--public { display: block; }
 .portal-main { min-width: 0; }
+
+.portal-access {
+  display: grid;
+  min-height: 100svh;
+  place-items: center;
+  padding: var(--gutter);
+}
+
+.portal-access-card {
+  width: min(100%, 450px);
+  padding: clamp(24px, 5vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: var(--surface);
+}
+
+.portal-access-card h1 {
+  margin: 0;
+  font-size: clamp(28px, 6vw, 36px);
+  letter-spacing: -.04em;
+  line-height: 1.1;
+}
+
+.portal-access-card p {
+  margin: 12px 0 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.portal-access-card a {
+  margin-top: 22px;
+  text-decoration: none;
+}
 
 .portal-topbar {
   background: var(--surface);
@@ -32,7 +64,7 @@
   font-weight: 650;
 }
 
-.portal-user, .portal-signin {
+.portal-user {
   display: inline-flex;
   align-items: center;
   gap: 9px;

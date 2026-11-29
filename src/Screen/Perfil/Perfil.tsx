@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { useAuth } from '../../context/useAuth';
 import { usePerfil } from '../../context/usePerfil';
 import LoadingRows from '../../components/LoadingRows';
@@ -14,6 +15,7 @@ const nomesDosPerfis = new Map([
 
 export default function Perfil() {
   const { logout } = useAuth();
+  const navigate = useNavigate();
   const perfil = usePerfil();
   const [estadoLogout, setEstadoLogout] = useState<'pronto' | 'saindo' | 'erro'>('pronto');
   const saindo = estadoLogout === 'saindo';
@@ -22,7 +24,7 @@ export default function Perfil() {
     setEstadoLogout('saindo');
     try {
       await logout();
-      setEstadoLogout('pronto');
+      navigate('/login', { replace: true });
     } catch {
       setEstadoLogout('erro');
     }

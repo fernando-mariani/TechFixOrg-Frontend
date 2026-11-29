@@ -1,10 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import { apiUrl } from '../apiUrl';
 import type { AuthSession, CadastroData, LoginData } from '../types/AuthTypes';
 import { AuthContext } from './useAuth';
+import { consultarUsuarioAtual, lerUsuarioAtual } from './usuarioAtual';
 
 const storageKey = 'techfixorg.token';
+const storages = ['sessionStorage', 'localStorage'] as const;
+
+type EstadoSessao = { sessao: AuthSession | null; validando: boolean };
+const sessaoAnonima: EstadoSessao = { sessao: null, validando: false };
 
 function lerSessao(token: string): AuthSession {
   const partes = token.split('.');
@@ -22,11 +27,11 @@ function lerSessao(token: string): AuthSession {
     throw new Error('A API retornou uma sessão inválida ou expirada.');
   }
 
-  return { token, user: { nome, email, role } };
+  return { token, expiraEm: exp * 1000, user: { nome, email, role } };
 }
 
 function recuperarSessao() {
-  for (const chave of ['sessionStorage', 'localStorage'] as const) {
+  for (const chave of storages) {
     try {
       const token = window[chave].getItem(storageKey);
       if (token) return lerSessao(token);
@@ -36,6 +41,16 @@ function recuperarSessao() {
   }
 
   return null;
+}
+
+function removerTokenArmazenado(token: string) {
+  for (const chave of storages) {
+    try {
+      if (window[chave].getItem(storageKey) === token) window[chave].removeItem(storageKey);
+    } catch {
+      continue;
+    }
+  }
 }
 
 async function enviar(path: string, dados: LoginData | CadastroData) {
@@ -60,7 +75,57 @@ async function enviar(path: string, dados: LoginData | CadastroData) {
 }
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  const [sessao, setSessao] = useState(recuperarSessao);
+  const [{ sessao, validando }, setEstadoSessao] = useState<EstadoSessao>(() => {
+    const recuperada = recuperarSessao();
+    return recuperada ? { sessao: recuperada, validando: true } : sessaoAnonima;
+  });
+  const sessaoPendente = validando ? sessao : null;
+
+  useEffect(() => {
+    if (!sessaoPendente) return;
+    const controller = new AbortController();
+
+    async function validar(pendente: AuthSession) {
+      try {
+        const resposta = await consultarUsuarioAtual(pendente.token, controller.signal);
+        if (controller.signal.aborted) return;
+        if (resposta.status === 401 || resposta.status === 403) removerTokenArmazenado(pendente.token);
+        if (!resposta.ok) throw new Error('Não foi possível verificar a sessão.');
+
+        const user = await lerUsuarioAtual(resposta);
+        if (controller.signal.aborted) return;
+        setEstadoSessao((atual) => atual.sessao === pendente
+          ? { sessao: { ...pendente, user }, validando: false }
+          : atual);
+      } catch {
+        if (!controller.signal.aborted) {
+          setEstadoSessao((atual) => atual.sessao === pendente ? sessaoAnonima : atual);
+        }
+      }
+    }
+
+    void validar(sessaoPendente);
+    return () => controller.abort();
+  }, [sessaoPendente]);
+
+  useEffect(() => {
+    if (!sessao) return;
+    const { token, expiraEm } = sessao;
+    let timer: number;
+
+    function verificarExpiracao() {
+      const restante = expiraEm - Date.now();
+      if (restante > 0) {
+        timer = window.setTimeout(verificarExpiracao, Math.min(restante, 2_147_483_647));
+        return;
+      }
+      removerTokenArmazenado(token);
+      setEstadoSessao((atual) => atual.sessao?.token === token ? sessaoAnonima : atual);
+    }
+
+    verificarExpiracao();
+    return () => window.clearTimeout(timer);
+  }, [sessao]);
 
   async function login(dados: LoginData, lembrar = false) {
     const resposta = await enviar('/auth/login', dados);
@@ -78,7 +143,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     sessionStorage.removeItem(storageKey);
     const storage = lembrar ? localStorage : sessionStorage;
     storage.setItem(storageKey, novaSessao.token);
-    setSessao(novaSessao);
+    setEstadoSessao({ sessao: novaSessao, validando: false });
     return novaSessao.user;
   }
 
@@ -100,13 +165,21 @@ export function AuthProvider({ children }: PropsWithChildren) {
       throw new Error('Não foi possível encerrar a sessão.');
     }
 
-    if (localStorage.getItem(storageKey) === token) localStorage.removeItem(storageKey);
-    if (sessionStorage.getItem(storageKey) === token) sessionStorage.removeItem(storageKey);
-    setSessao((atual) => atual?.token === token ? null : atual);
+    removerTokenArmazenado(token);
+    setEstadoSessao((atual) => atual.sessao?.token === token ? sessaoAnonima : atual);
   }
 
+  const sessaoVerificada = validando ? null : sessao;
+
   return (
-    <AuthContext.Provider value={{ user: sessao?.user ?? null, token: sessao?.token ?? null, login, cadastrar, logout }}>
+    <AuthContext.Provider value={{
+      user: sessaoVerificada?.user ?? null,
+      token: sessaoVerificada?.token ?? null,
+      validandoSessao: validando,
+      login,
+      cadastrar,
+      logout,
+    }}>
       {children}
     </AuthContext.Provider>
   );

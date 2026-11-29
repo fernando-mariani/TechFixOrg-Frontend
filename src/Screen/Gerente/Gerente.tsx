@@ -14,6 +14,13 @@ type ListaTecnicos = {
   tentarNovamente: () => void;
 };
 
+type SelecaoPedido = {
+  acao: 'atribuir' | 'finalizar';
+  chave: number;
+  pedido: Pedido;
+  atualizar: () => void;
+};
+
 function Atribuicao({ pedido, fechar, concluir, tecnicos, erroLista, tentarNovamente }: ListaTecnicos & {
   pedido: Pedido;
   fechar: () => void;
@@ -106,6 +113,80 @@ function Atribuicao({ pedido, fechar, concluir, tecnicos, erroLista, tentarNovam
   );
 }
 
+function Finalizacao({ pedido, fechar, concluir }: {
+  pedido: Pedido;
+  fechar: () => void;
+  concluir: () => void;
+}) {
+  const { finalizarPedido } = useGerente();
+  const dialogo = useRef<HTMLDialogElement>(null);
+  const requisicaoEmAndamento = useRef(false);
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState('');
+
+  useEffect(() => {
+    const elemento = dialogo.current;
+    elemento?.showModal();
+    return () => { elemento?.close(); };
+  }, []);
+
+  async function cancelar() {
+    const elemento = dialogo.current;
+    if (!elemento?.open || requisicaoEmAndamento.current) return;
+    elemento.close();
+    await Promise.allSettled(elemento.getAnimations().map((animacao) => animacao.finished));
+    fechar();
+  }
+
+  async function confirmar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (!dialogo.current?.open || requisicaoEmAndamento.current) return;
+    requisicaoEmAndamento.current = true;
+    setSalvando(true);
+    setErro('');
+
+    try {
+      await finalizarPedido(pedido.id);
+    } catch (falha) {
+      const elemento = dialogo.current;
+      if (!elemento) return;
+      if (!elemento.open) elemento.showModal();
+      setErro(falha instanceof Error && falha.name !== 'TypeError' && falha.message
+        ? falha.message : 'Não foi possível finalizar o pedido. Tente novamente.');
+      requisicaoEmAndamento.current = false;
+      setSalvando(false);
+      return;
+    }
+
+    if (!dialogo.current) return;
+    dialogo.current.close();
+    concluir();
+  }
+
+  return (
+    <dialog className="gerente-dialogo" ref={dialogo} closedby={salvando ? 'none' : 'closerequest'} aria-labelledby="finalizacao-titulo"
+      aria-describedby="finalizacao-descricao" onCancel={(evento) => {
+        evento.preventDefault();
+        void cancelar();
+      }}>
+      <h2 id="finalizacao-titulo">Finalizar pedido?</h2>
+      <p id="finalizacao-descricao">
+        O pedido <strong>{pedido.titulo}</strong> será marcado como pronto e o cliente será avisado por e-mail.
+        {' '}<strong>Esta ação não pode ser desfeita.</strong>
+      </p>
+      <form onSubmit={confirmar}>
+        {erro && <p className="inline-feedback" role="alert">{erro}</p>}
+        <div className="gerente-acoes">
+          <button className="home-clear" type="button" disabled={salvando} onClick={cancelar}>Cancelar</button>
+          <button className="home-clear ui-primary" type="submit" disabled={salvando}>
+            {salvando ? 'Finalizando…' : 'Confirmar finalização'}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
 function ReenviarEmail({ pedido }: { pedido: Pedido }) {
   const { reenviarEmail } = useGerente();
   const [enviando, setEnviando] = useState(false);
@@ -141,7 +222,7 @@ function ReenviarEmail({ pedido }: { pedido: Pedido }) {
 export default function Gerente() {
   const { nome, listarPedidos, listarTecnicos } = useGerente();
   const abertura = useRef(0);
-  const [selecao, setSelecao] = useState<{ chave: number; pedido: Pedido; atualizar: () => void } | null>(null);
+  const [selecao, setSelecao] = useState<SelecaoPedido | null>(null);
   const [mensagem, setMensagem] = useState('');
   const [tentativa, setTentativa] = useState(0);
   const [tecnicos, setTecnicos] = useState<TecnicoDisponivel[] | null>(null);
@@ -159,6 +240,22 @@ export default function Gerente() {
   function tentarNovamente() {
     setErroLista(false);
     setTentativa((atual) => atual + 1);
+  }
+
+  function selecionar(acao: SelecaoPedido['acao'], pedido: Pedido, atualizar: () => void) {
+    setMensagem('');
+    setSelecao({ acao, chave: ++abertura.current, pedido, atualizar });
+  }
+
+  function fecharSelecao() {
+    setSelecao((atual) => atual === selecao ? null : atual);
+  }
+
+  function concluir(acaoRealizada: 'atribuído' | 'finalizado') {
+    if (!selecao) return;
+    setMensagem(`O pedido “${selecao.pedido.titulo}” foi ${acaoRealizada}.`);
+    fecharSelecao();
+    selecao.atualizar();
   }
 
   return <>
@@ -181,16 +278,21 @@ export default function Gerente() {
       </div>}
       acaoPedido={(pedido, atualizar) => {
         if (pedido.status === 'AGUARDANDO_CONFIRMACAO') return <ReenviarEmail pedido={pedido} />;
+        if (pedido.status === 'PENDENTE') {
+          return <button className="home-clear gerente-finalizar ui-primary" type="button" aria-label={`Finalizar pedido ${pedido.titulo}`}
+            onClick={() => selecionar('finalizar', pedido, atualizar)}>Finalizar pedido</button>;
+        }
         if (pedido.status !== 'AGUARDANDO_VERIFICACAO') return null;
         return <button className="home-clear gerente-atribuir ui-primary" type="button" aria-label={`Atribuir pedido ${pedido.titulo}`}
-          onClick={() => { setMensagem(''); setSelecao({ chave: ++abertura.current, pedido, atualizar }); }}>Atribuir pedido</button>;
+          onClick={() => selecionar('atribuir', pedido, atualizar)}>Atribuir pedido</button>;
       }}
     />
-    {selecao && <Atribuicao key={selecao.chave} pedido={selecao.pedido} tecnicos={tecnicos} erroLista={erroLista}
-      tentarNovamente={tentarNovamente} fechar={() => setSelecao((atual) => atual === selecao ? null : atual)} concluir={() => {
-      setMensagem(`O pedido “${selecao.pedido.titulo}” foi atribuído.`);
-      setSelecao(null);
-      selecao.atualizar();
-    }} />}
+    {selecao?.acao === 'atribuir' && <Atribuicao key={selecao.chave} pedido={selecao.pedido} tecnicos={tecnicos} erroLista={erroLista}
+      tentarNovamente={tentarNovamente} fechar={fecharSelecao} concluir={() => concluir('atribuído')} />}
+    {selecao?.acao === 'finalizar' && <Finalizacao key={selecao.chave} pedido={selecao.pedido}
+      fechar={fecharSelecao} concluir={() => {
+        document.getElementById('orders-title')?.focus({ preventScroll: true });
+        concluir('finalizado');
+      }} />}
   </>;
 }

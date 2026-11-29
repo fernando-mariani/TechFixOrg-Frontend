@@ -1,8 +1,9 @@
 import './App.css';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   BrowserRouter,
   Link,
+  Outlet,
   Routes,
   Route,
   useLocation,
@@ -21,6 +22,7 @@ import { PerfilProvider } from './context/PerfilContext';
 import Sidebar from './components/Sidebar';
 import { Icon, PageIntro, UserAvatar } from './components/PortalUI';
 import { useAuth } from './context/useAuth';
+import type { User } from './types/AuthTypes';
 
 const areas = new Map([
   ['/admin', { label: 'Administração', contentId: 'admin-content' }],
@@ -31,12 +33,41 @@ const areas = new Map([
   ['/about', { label: 'Sobre', contentId: 'about-content' }],
 ]);
 
-function PortalLayout() {
-  const { pathname, hash, key } = useLocation();
+function AvisoDeAcesso({ validando }: { validando: boolean }) {
+  const titulo = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    const tituloAnterior = document.title;
+    document.title = validando ? 'Verificando sessão | TechFixOrg' : 'Login necessário | TechFixOrg';
+    if (!validando) titulo.current?.focus();
+    return () => { document.title = tituloAnterior; };
+  }, [validando]);
+
+  return (
+    <main className="portal-access" aria-labelledby="access-title">
+      <div className="portal-access-card">
+        <h1 id="access-title" ref={titulo} tabIndex={-1}>{validando ? 'Verificando sessão' : 'Login necessário'}</h1>
+        {validando ? <p role="status">Aguarde enquanto verificamos sua sessão.</p> : (
+          <>
+            <p>Volte para a tela de login e entre com sua conta para acessar esta página.</p>
+            <Link className="home-clear ui-primary" to="/login" replace>Voltar para o login</Link>
+          </>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function PortalProtegido() {
+  const { user, token, validandoSessao } = useAuth();
+  if (!user || !token) return <AvisoDeAcesso validando={validandoSessao} />;
+
+  return <PortalLayout user={user} />;
+}
+
+function useAjustarNavegacao() {
+  const { hash, key } = useLocation();
   const tipoNavegacao = useNavigationType();
-  const { user } = useAuth();
-  const area = areas.get(pathname.replace(/\/+$/, '').toLowerCase());
-  const isPublic = /^\/(?:login|cadastro)?\/?$/i.test(pathname);
 
   useEffect(() => {
     if (hash) {
@@ -47,29 +78,48 @@ function PortalLayout() {
       window.scrollTo(0, 0);
     }
   }, [hash, key, tipoNavegacao]);
+}
+
+function LayoutPublico() {
+  useAjustarNavegacao();
+  return <Outlet />;
+}
+
+function PortalLayout({ user }: { user: User }) {
+  const { pathname } = useLocation();
+  const area = areas.get(pathname.replace(/\/+$/, '').toLowerCase());
+  useAjustarNavegacao();
 
   return (
-    <div className={isPublic ? 'portal-layout portal-layout--public' : 'portal-layout'}>
+    <div className="portal-layout">
       {area && <a className="skip-link" href={'#' + area.contentId}>Ir para o conteúdo</a>}
-      {!isPublic && <Sidebar />}
+      <Sidebar />
       <div className="portal-main">
-        {!isPublic && (
-          <header className="portal-topbar">
-            <div className="portal-topbar-inner">
-              <p>{area?.label ?? 'Portal da equipe'}</p>
-              {user ? (
-                <Link className="portal-user" to="/perfil" aria-label={'Meu perfil, ' + user.nome}>
-                  <UserAvatar nome={user.nome} />
-                  <span>{user.nome}</span>
-                </Link>
-              ) : <Link className="portal-signin" to="/login">Entrar</Link>}
-            </div>
-          </header>
-        )}
-        <Routes>
+        <header className="portal-topbar">
+          <div className="portal-topbar-inner">
+            <p>{area?.label ?? 'Portal da equipe'}</p>
+            <Link className="portal-user" to="/perfil" aria-label={'Meu perfil, ' + user.nome}>
+              <UserAvatar nome={user.nome} />
+              <span>{user.nome}</span>
+            </Link>
+          </div>
+        </header>
+        <Outlet />
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<LayoutPublico />}>
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
           <Route path="/cadastro" element={<Cadastro />} />
+        </Route>
+        <Route element={<PortalProtegido />}>
           <Route path="/tecnico/home" element={<TecnicoProvider><Home /></TecnicoProvider>} />
           <Route path="/admin" element={<AdminProvider><Admin /></AdminProvider>} />
           <Route path="/admin/pedidos" element={<GerenteProvider perfil="ADMIN"><Gerente /></GerenteProvider>} />
@@ -99,16 +149,9 @@ function PortalLayout() {
               </section>
             </main>
           } />
-        </Routes>
-      </div>
-    </div>
-  );
-}
-
-function App() {
-  return (
-    <BrowserRouter>
-      <PortalLayout />
+          <Route path="*" element={null} />
+        </Route>
+      </Routes>
     </BrowserRouter>
   );
 }

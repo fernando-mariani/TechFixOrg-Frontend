@@ -4,7 +4,7 @@
 
 .gerente-finalizado .home-order-status::before { content: none; }
 
-.gerente-reenvio, .gerente-atribuir {
+.gerente-reenvio, .gerente-atribuir, .gerente-finalizar {
   grid-column: 1 / -1;
   justify-self: end;
   max-width: 100%;
@@ -69,6 +69,6 @@
 }
 
 @media (max-width: 485px) {
-  .gerente-reenvio, .gerente-atribuir { justify-self: start; }
+  .gerente-reenvio, .gerente-atribuir, .gerente-finalizar { justify-self: start; }
   .gerente-reenvio { justify-items: start; }
 }

@@ -9,6 +9,7 @@ export const GerenteContext = createContext<{
   listarPedidos: (consulta: ConsultaPedidos, signal: AbortSignal) => Promise<PaginaPedidos>;
   listarTecnicos: (signal: AbortSignal) => Promise<TecnicoDisponivel[]>;
   atribuirPedido: (id: string, tecnicoId: string, preco: number) => Promise<void>;
+  finalizarPedido: (id: string) => Promise<void>;
   reenviarEmail: (id: string) => Promise<void>;
 } | null>(null);
 
