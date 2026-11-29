@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link } from 'react-router';
 import LoadingRows from '../../components/LoadingRows';
+import { Icon, PageIntro, UserAvatar } from '../../components/PortalUI';
 import { useAdmin } from '../../context/useAdmin';
 import type { PerfilAdmin, UsuarioAdmin } from '../../types/AdminTypes';
-import '../Tecnico/Home/Home.css';
 import './Admin.css';
 
 const perfis = { GERENTE: 'Gerente', TECNICO: 'Técnico' } satisfies Record<PerfilAdmin, string>;
@@ -68,103 +67,88 @@ export default function Admin() {
   }
 
   return (
-    <div className="admin-page">
-      <a className="home-skip" href="#admin-content">Ir para o conteúdo</a>
-      <header className="home-header">
-        <Link className="home-brand" to="/admin" aria-label="TechFixOrg, administração">
-          <span className="home-brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M14 6a5 5 0 0 0-6 6l-5 5a2.1 2.1 0 0 0 3 3l5-5a5 5 0 0 0 6-6l-3 3-3-3 3-3Z" />
-            </svg>
-          </span>
-          <span>TechFix<span className="home-brand-org">Org</span></span>
-        </Link>
-        <span className="home-account">Área administrativa</span>
-      </header>
+    <main id="admin-content" className="home-content admin-page" tabIndex={-1} aria-labelledby="admin-title">
+      <PageIntro id="admin-title" label="Contas e permissões" title="Administração de usuários">
+        <p>Verifique as contas da equipe e atribua um perfil de acesso.</p>
+      </PageIntro>
 
-      <main id="admin-content" className="home-content" tabIndex={-1}>
-        <section className="home-welcome" aria-labelledby="admin-title">
-          <p className="home-eyebrow">Contas e permissões</p>
-          <h1 id="admin-title">Administração de usuários</h1>
-          <p>Verifique as contas da equipe e atribua um perfil de acesso.</p>
-        </section>
-
-        <section className="home-orders" aria-labelledby="users-title">
-          <div className="home-section-heading">
-            <h2 id="users-title" ref={tituloRef} tabIndex={-1}>Usuários {resultado && <span className="home-count">{resultado.totalUsuarios}</span>}</h2>
+      <section className="home-orders" aria-labelledby="users-title">
+        <div className="home-section-heading">
+          <div>
+            <h2 id="users-title" ref={tituloRef} tabIndex={-1}>Usuários</h2>
             <p>As contas não verificadas aparecem primeiro em cada página.</p>
           </div>
-          <form className="admin-search" role="search" onSubmit={(event) => {
-            event.preventDefault();
-            const busca = String(new FormData(event.currentTarget).get('busca') ?? '');
-            limparSelecao();
-            buscarUsuarios(busca);
-          }}>
-            <label htmlFor="admin-busca">Buscar usuários</label>
-            <input id="admin-busca" name="busca" type="search" placeholder="Nome ou e-mail" />
-            <button type="submit" className="admin-button" disabled={!temSessao}>Buscar</button>
-          </form>
-          <div className="admin-feedback" role="status">{mensagem}</div>
-          {!temSessao && <p role="alert">Entre na sua conta para consultar os usuários.</p>}
-          {temSessao && !resultado && !erroBusca && <LoadingRows label="Carregando usuários…" />}
-          {erroBusca && (
-            <div className="admin-feedback" role="alert">
-              <p>Não foi possível carregar os usuários.</p>
-              <button type="button" className="admin-button" onClick={recarregarUsuarios}>Tentar novamente</button>
-            </div>
-          )}
-          {resultado && usuarios.length === 0 && <div className="home-empty" role="status"><h3>Nenhum usuário encontrado</h3><p>Experimente buscar por outro nome ou e-mail.</p></div>}
-          <ul className="admin-users">
-            {ordenados.map((usuario) => (
-              <li key={usuario.id} className="admin-user">
-                <span className="admin-avatar" aria-hidden="true">{usuario.nome.trim().split(/\s+/u).slice(0, 2).map((parte) => Array.from(parte)[0]).join('').toLocaleUpperCase('pt-BR')}</span>
-                <div className="admin-user-details">
-                  <h3>{usuario.nome}</h3>
-                  <p>{usuario.email}</p>
-                  <span className={usuario.verificado ? 'admin-status is-verified' : 'admin-status'}>
-                    {usuario.verificado ? 'Verificado' : 'Não verificado'}
-                    {usuario.role && ` · ${nomePerfil(usuario.role)}`}
-                  </span>
-                </div>
-                {!usuario.verificado && (
-                  <div className="admin-user-action">
-                    <button
-                      type="button"
-                      className="admin-button"
-                      aria-label={`Verificar ${usuario.nome}`}
-                      aria-expanded={usuarioEmEdicao === usuario.id}
-                      aria-controls={`verificar-${usuario.id}`}
-                      onClick={() => setUsuarioEmEdicao(usuarioEmEdicao === usuario.id ? null : usuario.id)}
-                    >
-                      Verificar
-                    </button>
-                    <div id={`verificar-${usuario.id}`}>
-                      {usuarioEmEdicao === usuario.id && (
-                        <form className="admin-role-form" onSubmit={(event) => revisarVerificacao(event, usuario)}>
-                          <label htmlFor={`perfil-${usuario.id}`}>Perfil de acesso</label>
-                          <select id={`perfil-${usuario.id}`} name="perfil" defaultValue="" ref={selecaoRef} required>
-                            <option value="" disabled>Selecione um perfil</option>
-                            {Object.entries(perfis).map(([perfil, nome]) => <option key={perfil} value={perfil}>{nome}</option>)}
-                          </select>
-                          <button type="submit" className="admin-button">Continuar</button>
-                        </form>
-                      )}
-                    </div>
+          {resultado && <span className="home-count">{resultado.totalUsuarios} {resultado.totalUsuarios === 1 ? 'usuário' : 'usuários'}</span>}
+        </div>
+        <form className="admin-search" role="search" onSubmit={(event) => {
+          event.preventDefault();
+          const busca = String(new FormData(event.currentTarget).get('busca') ?? '');
+          limparSelecao();
+          buscarUsuarios(busca);
+        }}>
+          <label htmlFor="admin-busca">Buscar usuários</label>
+          <input id="admin-busca" name="busca" type="search" placeholder="Nome ou e-mail" />
+          <button type="submit" className="admin-button ui-primary" disabled={!temSessao}>Buscar</button>
+        </form>
+        <div className="admin-feedback" role="status">{mensagem}</div>
+        {!temSessao && <p role="alert">Entre na sua conta para consultar os usuários.</p>}
+        {temSessao && !resultado && !erroBusca && <LoadingRows label="Carregando usuários…" />}
+        {erroBusca && (
+          <div className="admin-feedback" role="alert">
+            <p>Não foi possível carregar os usuários.</p>
+            <button type="button" className="admin-button" onClick={recarregarUsuarios}>Tentar novamente</button>
+          </div>
+        )}
+        {resultado && usuarios.length === 0 && <div className="home-empty" role="status"><Icon name="team" /><h3>Nenhum usuário encontrado</h3><p>Experimente buscar por outro nome ou e-mail.</p></div>}
+        <ul className="admin-users">
+          {ordenados.map((usuario) => (
+            <li key={usuario.id} className="admin-user">
+              <UserAvatar nome={usuario.nome} />
+              <div className="admin-user-details">
+                <h3>{usuario.nome}</h3>
+                <p>{usuario.email}</p>
+                <span className={usuario.verificado ? 'admin-status is-verified' : 'admin-status'}>
+                  {usuario.verificado ? 'Verificado' : 'Não verificado'}
+                  {usuario.role && ` · ${nomePerfil(usuario.role)}`}
+                </span>
+              </div>
+              {!usuario.verificado && (
+                <div className="admin-user-action">
+                  <button
+                    type="button"
+                    className="admin-button"
+                    aria-label={`Verificar ${usuario.nome}`}
+                    aria-expanded={usuarioEmEdicao === usuario.id}
+                    aria-controls={`verificar-${usuario.id}`}
+                    onClick={() => setUsuarioEmEdicao(usuarioEmEdicao === usuario.id ? null : usuario.id)}
+                  >
+                    Verificar
+                  </button>
+                  <div id={`verificar-${usuario.id}`}>
+                    {usuarioEmEdicao === usuario.id && (
+                      <form className="admin-role-form" onSubmit={(event) => revisarVerificacao(event, usuario)}>
+                        <label htmlFor={`perfil-${usuario.id}`}>Perfil de acesso</label>
+                        <select id={`perfil-${usuario.id}`} name="perfil" defaultValue="" ref={selecaoRef} required>
+                          <option value="" disabled>Selecione um perfil</option>
+                          {Object.entries(perfis).map(([perfil, nome]) => <option key={perfil} value={perfil}>{nome}</option>)}
+                        </select>
+                        <button type="submit" className="admin-button ui-primary">Continuar</button>
+                      </form>
+                    )}
                   </div>
-                )}
-              </li>
-            ))}
-          </ul>
-          {resultado && (pagina > 0 || resultado.temProxima) && (
-            <nav className="admin-pagination" aria-label="Paginação de usuários">
-              <button type="button" className="admin-button" disabled={pagina === 0} onClick={() => { limparSelecao(); mudarPagina(pagina - 1); }}>Anterior</button>
-              <span>Página {pagina + 1}{resultado.totalPaginas ? ` de ${resultado.totalPaginas}` : ''}</span>
-              <button type="button" className="admin-button" disabled={!resultado.temProxima} onClick={() => { limparSelecao(); mudarPagina(pagina + 1); }}>Próxima</button>
-            </nav>
-          )}
-        </section>
-      </main>
-
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+        {resultado && (pagina > 0 || resultado.temProxima) && (
+          <nav className="admin-pagination" aria-label="Paginação de usuários">
+            <button type="button" className="admin-button" disabled={pagina === 0} onClick={() => { limparSelecao(); mudarPagina(pagina - 1); }}>Anterior</button>
+            <span>Página {pagina + 1}{resultado.totalPaginas ? ` de ${resultado.totalPaginas}` : ''}</span>
+            <button type="button" className="admin-button" disabled={!resultado.temProxima} onClick={() => { limparSelecao(); mudarPagina(pagina + 1); }}>Próxima</button>
+          </nav>
+        )}
+      </section>
       <dialog
         className="admin-dialog"
         ref={dialogRef}
@@ -183,10 +167,10 @@ export default function Admin() {
         </p>
         {erroVerificacao && <p role="alert">{erroVerificacao}</p>}
         <div className="admin-dialog-actions">
-          <button type="button" className="admin-button admin-button-secondary" disabled={salvando} onClick={() => dialogRef.current?.close()}>Cancelar</button>
-          <button type="button" className="admin-button" disabled={salvando} onClick={confirmarVerificacao}>{salvando ? 'Verificando…' : 'Confirmar verificação'}</button>
+          <button type="button" className="admin-button" disabled={salvando} onClick={() => dialogRef.current?.close()}>Cancelar</button>
+          <button type="button" className="admin-button ui-primary" disabled={salvando} onClick={confirmarVerificacao}>{salvando ? 'Verificando…' : 'Confirmar verificação'}</button>
         </div>
       </dialog>
-    </div>
+    </main>
   );
 }

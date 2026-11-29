@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { Icon } from '../../components/PortalUI';
 import { useGerente } from '../../context/useGerente';
 import type { TecnicoDisponivel } from '../../context/useGerente';
 import type { Pedido } from '../../types/PedidoTypes';
@@ -76,7 +77,7 @@ function Atribuicao({ pedido, fechar, concluir, tecnicos, erroLista, tentarNovam
         {tecnicos?.length === 0 && <p role="status">Nenhum técnico disponível.</p>}
         {!!tecnicos?.length && (
           <details className="gerente-seletor">
-            <summary>Técnico · {tecnicoSelecionado?.nome ?? 'Selecione um técnico'}</summary>
+            <summary><span>{tecnicoSelecionado?.nome ?? 'Selecione um técnico'}</span><Icon name="chevron" /></summary>
             <fieldset disabled={salvando}>
               <legend>Técnicos disponíveis</legend>
               {tecnicos.map((tecnico) => (
@@ -98,7 +99,7 @@ function Atribuicao({ pedido, fechar, concluir, tecnicos, erroLista, tentarNovam
         {erro && <p className="inline-feedback" role="alert">{erro}</p>}
         <div className="gerente-acoes">
           <button className="home-clear" type="button" disabled={salvando} onClick={cancelar}>Cancelar</button>
-          <button className="home-clear" type="submit" disabled={salvando || !tecnicoSelecionado}>{salvando ? 'Atribuindo…' : 'Confirmar atribuição'}</button>
+          <button className="home-clear ui-primary" type="submit" disabled={salvando || !tecnicoSelecionado}>{salvando ? 'Atribuindo…' : 'Confirmar atribuição'}</button>
         </div>
       </form>
     </dialog>
@@ -181,7 +182,7 @@ export default function Gerente() {
       acaoPedido={(pedido, atualizar) => {
         if (pedido.status === 'AGUARDANDO_CONFIRMACAO') return <ReenviarEmail pedido={pedido} />;
         if (pedido.status !== 'AGUARDANDO_VERIFICACAO') return null;
-        return <button className="home-clear gerente-atribuir" type="button" aria-label={`Atribuir pedido ${pedido.titulo}`}
+        return <button className="home-clear gerente-atribuir ui-primary" type="button" aria-label={`Atribuir pedido ${pedido.titulo}`}
           onClick={() => { setMensagem(''); setSelecao({ chave: ++abertura.current, pedido, atualizar }); }}>Atribuir pedido</button>;
       }}
     />

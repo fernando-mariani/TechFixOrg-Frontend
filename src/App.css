@@ -1,10 +1,107 @@
 .portal-layout {
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-columns: 230px minmax(0, 1fr);
   min-height: 100svh;
 }
+
 .portal-layout--public { display: block; }
 .portal-main { min-width: 0; }
+
+.portal-topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.portal-topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: var(--content-width);
+  min-height: 68px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.portal-topbar p {
+  flex: 0 1 auto;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.portal-user, .portal-signin {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 4px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
+.portal-user { text-decoration: none; }
+.portal-user > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--tint);
+  color: var(--primary-hover);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.portal-user .user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.about-overview { max-width: 850px; }
+.about-overview dl { margin: 0; }
+
+.about-overview dl > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 34%) minmax(0, 1fr);
+  gap: 8px 18px;
+  padding-block: 17px;
+  border-top: 1px solid var(--line);
+}
+
+.about-overview dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 680;
+}
+
+.about-overview dt svg { flex: none; color: var(--primary); }
+.about-overview dd { margin: 0; color: var(--muted); line-height: 1.5; }
+
+@media (max-width: 580px) {
+  .about-overview dl > div { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portal-user:hover { text-decoration: underline; }
+}
+
 @media (max-width: 940px) {
   .portal-layout { display: block; }
+  .portal-topbar-inner { min-height: 54px; }
 }

@@ -4,4 +4,3 @@
   font-size: 13px;
   line-height: 1.5;
 }
-.register-card input[aria-invalid='true'] { border-color: var(--danger); }

@@ -1,75 +1,115 @@
 .portal-sidebar {
   background: var(--dark);
-  color: #d0e5d9;
-}
-.sidebar-desktop {
-  position: sticky;
-  top: 0;
-  padding: 32px 16px;
-  max-height: 100dvh;
-  overflow: auto;
-}
-.sidebar-title, .sidebar-mobile summary {
-  margin: 0;
-  padding: 12px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--mint);
-}
-.sidebar-items {
-  display: grid;
-  gap: 4px;
-  margin: 8px 0 0;
-  padding: 12px 0 0;
-  border-top: 1px solid #355346;
-  list-style: none;
-}
-.sidebar-item {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: var(--radius);
-  background: transparent;
-  color: inherit;
-  font-family: inherit;
-  font-size: 14px;
-  text-align: start;
-  text-decoration: none;
-}
-.sidebar-item:is(:hover, :active, [aria-current]) {
-  background: #234438;
-  color: #f0faf4;
-}
-.sidebar-item[aria-current] { font-weight: 700; }
-.sidebar-item:focus-visible { outline-color: var(--mint); }
-.sidebar-items svg {
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-  color: var(--mint);
-}
-.sidebar-mobile { display: none; }
-@media (max-width: 940px) {
-  .portal-sidebar { padding-inline: clamp(12px, 4vw, 32px); }
-  .sidebar-desktop { display: none; }
-  .sidebar-mobile { display: block; }
-  .sidebar-mobile summary { min-height: 44px; }
-  .sidebar-mobile .sidebar-items {
-    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-    padding-bottom: 12px;
-  }
-}
-.sidebar-mobile summary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+  color: #d6e3d8;
 }
 
-.sidebar-mobile summary::-webkit-details-marker { display: none; }
-.sidebar-mobile[open] summary { color: #f0faf4; }
-.sidebar-mobile summary:focus-visible { outline-color: var(--mint); }
+.sidebar-inner {
+  position: sticky;
+  inset-block-start: 0;
+  max-height: 100dvh;
+  padding: 28px 16px;
+  overflow: auto;
+}
+
+.sidebar-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline: 9px;
+  border-radius: var(--radius);
+  color: #f9fbf4;
+  text-decoration: none;
+}
+
+.sidebar-desktop { margin-top: 33px; }
+
+.sidebar-items {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebar-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 7px 12px;
+  border-radius: var(--radius);
+  color: inherit;
+  font-size: 14px;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.sidebar-item svg { flex: none; }
+
+.sidebar-item[aria-current] {
+  background: var(--mint);
+  color: var(--dark);
+  font-weight: 700;
+}
+
+.sidebar-inner :focus-visible { outline-color: var(--mint); }
+.sidebar-menu { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sidebar-item:hover:not([aria-current]) {
+    background: #2c4035;
+    color: #f9fbf4;
+  }
+}
+
+@media (max-width: 940px) {
+  .sidebar-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-height: none;
+    min-height: 64px;
+    padding: 8px var(--gutter);
+    overflow: visible;
+  }
+
+  .sidebar-brand { margin: 0; }
+  .sidebar-desktop { display: none; }
+  .sidebar-menu { display: block; }
+
+  .sidebar-menu summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding-inline: 10px;
+    border: 1px solid #708576;
+    border-radius: var(--radius);
+    color: #f9fbf4;
+    font-size: 14px;
+    font-weight: 650;
+    list-style: none;
+  }
+
+  .sidebar-menu summary::-webkit-details-marker { display: none; }
+  .sidebar-menu summary svg { width: 16px; height: 16px; }
+  .sidebar-menu[open] summary { background: #2c4035; }
+
+  .sidebar-menu nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 12px var(--gutter) 16px;
+    border-top: 1px solid #405749;
+    background: var(--dark);
+    box-shadow: 0 12px 22px #192a2226;
+  }
+
+  .sidebar-menu .sidebar-items {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 146px), 1fr));
+    gap: 6px;
+  }
+}

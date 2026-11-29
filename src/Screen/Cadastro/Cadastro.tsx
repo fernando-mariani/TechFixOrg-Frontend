@@ -1,4 +1,5 @@
 import AuthLayout from '../../components/AuthLayout';
+import { Icon } from '../../components/PortalUI';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router';
@@ -68,7 +69,6 @@ export default function Cadastro() {
   return (
     <AuthLayout>
       <section className="login-card register-card" aria-labelledby="register-title">
-        <span className="welcome-label">Cadastro de funcionários</span>
         <h1 id="register-title">Criar conta</h1>
         <p className="login-description">Preencha seus dados para criar seu acesso ao portal da equipe.</p>
         <form ref={formRef} onSubmit={handleSubmit} aria-labelledby="register-title">
@@ -84,10 +84,10 @@ export default function Cadastro() {
           <p className="password-hint" id="password-hint">Use pelo menos 8 caracteres.</p>
           <PasswordField id="confirmation" label="Confirmar senha" placeholder="Digite a senha novamente" invalid={error.startsWith('As senhas')} describedBy={error.startsWith('As senhas') ? 'register-error' : undefined} onChange={clearFeedback} />
           {error && <p className="register-error" id="register-error" role="alert">{error}</p>}
-          <button className="login-submit" type="submit" disabled={enviando}>{enviando ? 'Cadastrando…' : 'Criar minha conta'} <span aria-hidden="true">→</span></button>
+          <button className="login-submit ui-primary" type="submit" disabled={enviando}>{enviando ? 'Cadastrando…' : 'Criar minha conta'} <Icon name="arrow" /></button>
           {message && <p className="login-message" role="status">{message}</p>}
         </form>
-        <p className="signup-prompt">Já tem uma conta? <Link to="/login">Entre aqui</Link></p>
+        <p className="signup-prompt">Já tem uma conta? <Link to="/login">Entrar no portal</Link></p>
       </section>
     </AuthLayout>
   );

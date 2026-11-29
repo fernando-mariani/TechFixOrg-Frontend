@@ -1,53 +1,74 @@
 .home-order.gerente-finalizado {
-  border-inline-start: 3px solid var(--primary);
-  background: #f5faf7;
+  background: linear-gradient(90deg, #edf3e6, transparent 60%);
 }
+
+.gerente-finalizado .home-order-status::before { content: none; }
+
 .gerente-reenvio, .gerente-atribuir {
   grid-column: 1 / -1;
   justify-self: end;
+  max-width: 100%;
 }
+
 .gerente-reenvio {
   display: grid;
   justify-items: end;
   gap: 6px;
-  max-width: 100%;
   overflow-wrap: anywhere;
 }
+
 .gerente-seletor {
   margin-bottom: 16px;
   border: 1px solid var(--control-line);
   border-radius: var(--radius);
 }
+
 .gerente-seletor summary {
-  min-height: 44px;
-  padding: 11px 13px;
-  font-weight: 620;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  font-weight: 650;
+  list-style: none;
 }
+
+.gerente-seletor summary::-webkit-details-marker { display: none; }
+.gerente-seletor summary svg { flex: none; }
+.gerente-seletor[open] summary { background: var(--subtle); }
+
 .gerente-seletor fieldset {
-  max-height: 240px;
+  max-height: min(240px, 30dvh);
   min-width: 0;
   overflow: auto;
-  margin: 0 12px 12px;
+  margin: 10px;
   border: 0;
   padding: 0;
 }
-.gerente-seletor legend {
-  margin-bottom: 4px;
-  color: var(--muted);
-  font-size: 13px;
-}
+
+.gerente-seletor legend { margin-bottom: 4px; color: var(--muted); font-size: 13px; }
+
 .gerente-opcao {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
   padding: 8px;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
 }
+
 .gerente-opcao:has(:checked) { background: var(--tint); }
-.gerente-opcao small {
-  display: block;
-  margin-top: 3px;
-  color: var(--muted);
+.gerente-opcao input { flex: none; margin: 0; accent-color: var(--primary); }
+.gerente-opcao small { display: block; margin-top: 3px; color: var(--muted); }
+
+@media (hover: hover) and (pointer: fine) {
+  .gerente-seletor summary:hover, .gerente-opcao:hover { background: var(--subtle); }
+}
+
+@media (max-width: 485px) {
+  .gerente-reenvio, .gerente-atribuir { justify-self: start; }
+  .gerente-reenvio { justify-items: start; }
 }

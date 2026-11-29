@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { Link } from 'react-router';
 import type { ConsultaPedidos, PaginaPedidos, Pedido, StatusPedido } from '../../types/PedidoTypes';
 import LoadingRows from '../../components/LoadingRows';
+import { Icon, PageIntro } from '../../components/PortalUI';
 import { categorias } from './categorias';
 import type { Categoria } from '../../types/TecnicoTypes';
-import '../Tecnico/Home/Home.css';
+import './FilaPedidos.css';
 
 const consultaInicial: ConsultaPedidos = { busca: '', categorias: [], ordenarPreco: '', pagina: 0, tamanho: 10 };
 const opcoesCategoria = Object.keys(categorias) as Categoria[];
@@ -30,13 +30,14 @@ type FilaProps = {
 
 export function FilaPedidos({ listarPedidos, nome, gerente, estadoPerfil, filtroTecnico, acaoPedido }: FilaProps) {
   const [consulta, setConsulta] = useState(consultaInicial);
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const carregando = resultado?.consulta !== consulta;
   const dados = carregando ? null : resultado.dados;
 
   useEffect(() => {
     const title = document.title;
-    document.title = gerente ? 'Início do gerente | TechFixOrg' : 'Início do técnico | TechFixOrg';
+    document.title = gerente ? 'Fila de atendimento | TechFixOrg' : 'Início do técnico | TechFixOrg';
     return () => { document.title = title; };
   }, [gerente]);
 
@@ -76,28 +77,26 @@ export function FilaPedidos({ listarPedidos, nome, gerente, estadoPerfil, filtro
     setConsulta({ ...consulta, pagina });
   }
 
-  return <div className="technician-home">
-    <a className="home-skip" href="#home-content">Ir para o conteúdo</a>
-    <header className="home-header">
-      <Link className="home-brand" to={gerente ? "/gerente/home" : "/tecnico/home"} aria-label="TechFixOrg, início">
-        <span className="home-brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M14 6a5 5 0 0 0-6 6l-5 5a2.1 2.1 0 0 0 3 3l5-5a5 5 0 0 0 6-6l-3 3-3-3 3-3Z" /></svg></span>
-        <span>TechFix<span className="home-brand-org">Org</span></span>
-      </Link>
-      <span className="home-account">{gerente ? 'Área do gerente' : 'Área do técnico'}{nome && <> <span aria-hidden="true">/</span> {nome}</>}</span>
-    </header>
-    <main id="home-content" className="home-content" tabIndex={-1}>
-      <section className="home-welcome" aria-labelledby="home-title">
-        <p className="home-eyebrow">Assistência técnica</p>
-        <h1 id="home-title">Boas-vindas{nome ? <>, <em>{nome}.</em></> : '.'}</h1>
+  return (
+    <main id="home-content" className="home-content" tabIndex={-1} aria-labelledby="home-title">
+      <PageIntro id="home-title" label="Assistência técnica" title={gerente ? 'Fila de atendimento' : 'Minha bancada'}>
+        {nome && <p>{'Olá, ' + nome + '.'} {gerente ? 'Acompanhe e distribua os pedidos da equipe.' : 'Acompanhe os pedidos de assistência atribuídos a você.'}</p>}
         {estadoPerfil}
-      </section>
+      </PageIntro>
       <section className="home-orders" aria-labelledby="orders-title">
         <div className="home-section-heading">
-          <div>
-            <h2 id="orders-title" tabIndex={-1}>{gerente ? 'Pedidos' : 'Meus pedidos'} {dados && <span className="home-count">{dados.page.totalElements}</span>}</h2>
+          <h2 id="orders-title" tabIndex={-1}>{gerente ? 'Pedidos' : 'Meus pedidos'}</h2>
+          <div className="home-section-tools">
+            {dados && <span className="home-count">{dados.page.totalElements} {dados.page.totalElements === 1 ? 'pedido' : 'pedidos'}</span>}
+            <button className="home-clear home-filter-toggle" type="button" aria-controls="order-filters"
+              aria-expanded={filtrosAbertos} onClick={() => setFiltrosAbertos((abertos) => !abertos)}>
+              Filtros <Icon name="chevron" />
+            </button>
           </div>
         </div>
-        <form className={filtroTecnico ? 'home-filters home-filters--team' : 'home-filters'} role="search" aria-label="Filtrar pedidos" onSubmit={aplicarFiltros} onReset={() => setConsulta(consultaInicial)}>
+        <form id="order-filters" className={filtroTecnico ? 'home-filters home-filters--team' : 'home-filters'}
+          data-expanded={filtrosAbertos} role="search" aria-label="Filtrar pedidos"
+          onSubmit={aplicarFiltros} onReset={() => setConsulta(consultaInicial)}>
           <div className="home-filter home-search">
             <label htmlFor="order-search">Pesquisar pedido</label>
             <input id="order-search" type="search" name="busca" placeholder="Título ou descrição" />
@@ -117,15 +116,17 @@ export function FilaPedidos({ listarPedidos, nome, gerente, estadoPerfil, filtro
             </select>
           </div>
           {filtroTecnico}
-          <fieldset className="home-categories">
-            <legend>Categorias</legend>
-            {opcoesCategoria.map((categoria) => (
-              <label key={categoria}><input type="checkbox" name="categoria" value={categoria} /> {categorias[categoria]}</label>
-            ))}
-          </fieldset>
-          <div className="home-filter-actions">
-            <button className="home-clear" type="submit">Aplicar filtros</button>
-            <button className="home-clear" type="reset">Limpar filtros</button>
+          <div className="home-filter-footer">
+            <fieldset className="home-categories">
+              <legend>Categorias</legend>
+              {opcoesCategoria.map((categoria) => (
+                <label key={categoria}><input type="checkbox" name="categoria" value={categoria} /> {categorias[categoria]}</label>
+              ))}
+            </fieldset>
+            <div className="home-filter-actions">
+              <button className="home-clear ui-primary" type="submit">Aplicar filtros</button>
+              <button className="home-clear" type="reset">Limpar filtros</button>
+            </div>
           </div>
         </form>
 
@@ -138,7 +139,7 @@ export function FilaPedidos({ listarPedidos, nome, gerente, estadoPerfil, filtro
         )}
         {dados && <>
           {dados.content.length === 0 ? (
-            <div className="home-empty"><h3>Nenhum pedido encontrado</h3><p>Experimente ajustar a busca ou limpar os filtros.</p></div>
+            <div className="home-empty" role="status"><Icon name="orders" /><h3>Nenhum pedido encontrado</h3><p>Experimente ajustar a busca ou limpar os filtros.</p></div>
           ) : (
             <ul className="home-order-list">
               {dados.content.map((pedido) => (
@@ -159,8 +160,8 @@ export function FilaPedidos({ listarPedidos, nome, gerente, estadoPerfil, filtro
                       <span>Preço</span>
                       <strong>{pedido.preco == null ? 'A definir' : moeda.format(pedido.preco)}</strong>
                     </div>
+                    {acaoPedido?.(pedido, () => irParaPagina(consulta.pagina))}
                   </div>
-                  {acaoPedido?.(pedido, () => irParaPagina(consulta.pagina))}
                 </li>
               ))}
             </ul>
@@ -175,7 +176,6 @@ export function FilaPedidos({ listarPedidos, nome, gerente, estadoPerfil, filtro
         </>}
       </section>
     </main>
-    <footer className="home-footer">TechFixOrg <span aria-hidden="true">·</span> Portal interno da equipe</footer>
-  </div>;
+  );
 }
 

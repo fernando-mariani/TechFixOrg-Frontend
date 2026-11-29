@@ -1,68 +1,85 @@
 :root {
-  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
-  color: #172821;
-  background: #f1f5f2;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #192a22;
+  background: #f5f5ef;
   font-synthesis: none;
   color-scheme: light;
-  --canvas: #f1f5f2;
-  --surface: #fff;
-  --subtle: #f5f8f6;
-  --ink: #172821;
-  --muted: #52655c;
-  --line: #dde6df;
-  --control-line: #81958a;
-  --primary: #14634e;
-  --primary-hover: #0e4e3e;
-  --tint: #e5f3eb;
-  --dark: #102c24;
-  --mint: #9de6be;
-  --danger: #9a3027;
-  --radius: 12px;
-  --panel-radius: 22px;
-  --motion-press: 150ms;
-  --motion-feedback: 125ms;
+  --font-heading: "Aptos Display", "Segoe UI", system-ui, sans-serif;
+  --canvas: #f5f5ef;
+  --surface: #fffefa;
+  --subtle: #f0f2e9;
+  --ink: #192a22;
+  --muted: #546259;
+  --line: #dadfd3;
+  --control-line: #828e81;
+  --primary: #275743;
+  --primary-hover: #1b4032;
+  --tint: #e8efdd;
+  --dark: #192a22;
+  --mint: #ddebba;
+  --danger: #952f26;
+  --danger-tint: #f9e9e3;
+  --radius: 9px;
+  --panel-radius: 16px;
+  --gutter: clamp(16px, 4vw, 56px);
+  --content-width: 1252px;
+  --motion-press: 100ms;
+  --motion-feedback: 160ms;
   --motion-panel: 200ms;
   --ease-out: cubic-bezier(.23, 1, .32, 1);
 }
+
 * { box-sizing: border-box; }
-body {
-  margin: 0;
-  min-width: 320px;
-}
+body { margin: 0; }
 button, input, select { font: inherit; }
 button, summary { cursor: pointer; }
-button:disabled {
-  opacity: .56;
-  cursor: not-allowed;
-}
+button:disabled { cursor: not-allowed; }
+a { color: var(--primary-hover); }
+h1, h2, h3 { font-family: var(--font-heading); }
+
 :focus-visible {
-  outline: 2px solid #298b6b;
+  outline: 2px solid #237758;
   outline-offset: 3px;
 }
+
 ::selection {
   background: var(--mint);
   color: var(--dark);
 }
 
-.brand-icon, .home-brand-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius);
-  background: var(--mint);
-  color: var(--dark);
-}
-
-.brand-icon svg, .home-brand-icon svg {
-  width: 23px;
-  height: 23px;
-}
-
-.story-eyebrow, .welcome-label, .home-eyebrow {
+.section-label {
+  margin: 0;
   font-size: 12px;
-  letter-spacing: .12em;
-  font-weight: 750;
+  font-weight: 700;
+  letter-spacing: .14em;
+  line-height: 1.4;
   text-transform: uppercase;
 }
+
+.portal-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1;
+}
+
+.portal-brand img { flex: none; }
+.portal-brand > span > span { color: var(--mint); }
+
+.skip-link {
+  position: fixed;
+  z-index: 5;
+  inset: 8px auto auto 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--primary-hover);
+  font-weight: 650;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus { transform: none; }

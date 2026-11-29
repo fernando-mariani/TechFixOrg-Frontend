@@ -1,4 +1,5 @@
 import AuthLayout from '../../components/AuthLayout';
+import { Icon } from '../../components/PortalUI';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -39,9 +40,8 @@ export default function Login() {
   return (
     <AuthLayout>
       <section className="login-card" aria-labelledby="login-title">
-        <span className="welcome-label">Portal da equipe</span>
         <h1 id="login-title">Entrar no portal</h1>
-        <p className="login-description">Use seu e-mail de funcionário para acessar a bancada.</p>
+        <p className="login-description">Use seu e-mail de funcionário para acessar o portal da equipe.</p>
         <form onSubmit={handleSubmit}>
           <div className="form-field">
             <label htmlFor="email">E-mail de acesso</label>
@@ -61,10 +61,10 @@ export default function Login() {
             </div>
           </div>
           <label className="remember-me"><input type="checkbox" name="remember" /> Lembrar de mim</label>
-          <button className="login-submit" type="submit" disabled={enviando}>{enviando ? 'Entrando…' : 'Acessar portal'} <span aria-hidden="true">→</span></button>
+          <button className="login-submit ui-primary" type="submit" disabled={enviando}>{enviando ? 'Entrando…' : 'Acessar portal'} <Icon name="arrow" /></button>
           {error && <p className="login-message" role="alert">{error}</p>}
         </form>
-        <p className="signup-prompt">Não tem uma conta? <Link to="/cadastro">Crie aqui</Link></p>
+        <p className="signup-prompt">Não tem uma conta? <Link to="/cadastro">Criar conta</Link></p>
       </section>
     </AuthLayout>
   );

@@ -7,10 +7,10 @@ import { useAuth } from './useAuth';
 import { GerenteContext } from './useGerente';
 import type { TecnicoDisponivel } from './useGerente';
 
-export function GerenteProvider({ children }: PropsWithChildren) {
+export function GerenteProvider({ children, perfil }: PropsWithChildren<{ perfil: 'ADMIN' | 'GERENTE' }>) {
   const { token, user } = useAuth();
   const contexto = useMemo(() => {
-    if (!token || user?.role !== 'GERENTE') return null;
+    if (!token || user?.role !== perfil) return null;
 
     async function requisitar(caminho: string, opcoes: RequestInit = {}) {
       const headers = new Headers(opcoes.headers);
@@ -32,7 +32,7 @@ export function GerenteProvider({ children }: PropsWithChildren) {
           tamanho: String(consulta.tamanho),
         });
         if (consulta.busca) params.set('busca', consulta.busca);
-        if (consulta.tecnicoId) params.set('tecnicoId', consulta.tecnicoId);
+        if (consulta.tecnicoId) params.set('tecnico', consulta.tecnicoId);
         if (consulta.ordenarPreco) params.set('ordenarPreco', consulta.ordenarPreco);
         for (const categoria of consulta.categorias) params.append('categoria', categoria);
         const resposta = await requisitar(`/pedidos/busca?${params}`, { signal });
@@ -53,7 +53,7 @@ export function GerenteProvider({ children }: PropsWithChildren) {
         });
       },
     };
-  }, [token, user]);
+  }, [perfil, token, user]);
 
   if (!contexto) return <Navigate to="/login" replace />;
   return <GerenteContext.Provider value={contexto}>{children}</GerenteContext.Provider>;
