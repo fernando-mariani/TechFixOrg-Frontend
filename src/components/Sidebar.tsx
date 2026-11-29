@@ -1,16 +1,9 @@
 import { useRef } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useAuth } from '../context/useAuth';
+import { destinosPorPerfil } from '../rotasPorPerfil';
 import { Brand, Icon } from './PortalUI';
 import './Sidebar.css';
-
-type Destinos = { inicio: string; pedidos: string };
-
-const destinosPorPerfil = new Map<string, Destinos>([
-  ['ADMIN', { inicio: '/admin', pedidos: '/admin/pedidos' }],
-  ['TECNICO', { inicio: '/tecnico/home', pedidos: '/tecnico/home#orders-title' }],
-  ['GERENTE', { inicio: '/gerente/home', pedidos: '/gerente/home#orders-title' }],
-]);
 
 export default function Sidebar() {
   const menuMobile = useRef<HTMLDetailsElement>(null);

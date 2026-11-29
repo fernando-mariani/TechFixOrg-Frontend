@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../../context/useAuth';
+import { inicioDoPerfil } from '../../rotasPorPerfil';
 import './Login.css';
 
 export default function Login() {
@@ -26,10 +27,7 @@ export default function Login() {
         senha: String(dados.get('password')),
       }, dados.has('remember'));
 
-      if (user.role === 'ADMIN') navigate('/admin', { replace: true });
-      else if (user.role === 'TECNICO') navigate('/tecnico/home', { replace: true });
-      else if (user.role === 'GERENTE') navigate('/gerente/home', { replace: true });
-      else navigate('/perfil', { replace: true });
+      navigate(inicioDoPerfil(user.role), { replace: true });
     } catch (erro) {
       setError(erro instanceof Error ? erro.message : 'Não foi possível entrar.');
     } finally {

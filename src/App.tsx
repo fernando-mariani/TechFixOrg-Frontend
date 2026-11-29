@@ -22,6 +22,8 @@ import { PerfilProvider } from './context/PerfilContext';
 import Sidebar from './components/Sidebar';
 import { Icon, PageIntro, UserAvatar } from './components/PortalUI';
 import { useAuth } from './context/useAuth';
+import { inicioDoPerfil } from './rotasPorPerfil';
+import type { PerfilOperacional } from './rotasPorPerfil';
 import type { User } from './types/AuthTypes';
 
 const areas = new Map([
@@ -33,34 +35,54 @@ const areas = new Map([
   ['/about', { label: 'Sobre', contentId: 'about-content' }],
 ]);
 
-function AvisoDeAcesso({ validando }: { validando: boolean }) {
-  const titulo = useRef<HTMLHeadingElement>(null);
+const avisosDeAcesso = {
+  validando: {
+    titulo: 'Verificando sessão',
+    mensagem: 'Aguarde enquanto verificamos sua sessão.',
+    acao: null,
+  },
+  login: {
+    titulo: 'Login necessário',
+    mensagem: 'Volte para a tela de login e entre com sua conta para acessar esta página.',
+    acao: 'Voltar para o login',
+  },
+  negado: {
+    titulo: 'Acesso negado',
+    mensagem: 'Seu perfil não tem permissão para acessar esta página.',
+    acao: 'Voltar para minha área',
+  },
+} as const;
+
+function AvisoDeAcesso({ estado, destino = '/login' }: { estado: keyof typeof avisosDeAcesso; destino?: string }) {
+  const cabecalho = useRef<HTMLHeadingElement>(null);
+  const { titulo, mensagem, acao } = avisosDeAcesso[estado];
 
   useEffect(() => {
     const tituloAnterior = document.title;
-    document.title = validando ? 'Verificando sessão | TechFixOrg' : 'Login necessário | TechFixOrg';
-    if (!validando) titulo.current?.focus();
+    document.title = `${titulo} | TechFixOrg`;
+    if (estado !== 'validando') cabecalho.current?.focus();
     return () => { document.title = tituloAnterior; };
-  }, [validando]);
+  }, [estado, titulo]);
 
   return (
     <main className="portal-access" aria-labelledby="access-title">
       <div className="portal-access-card">
-        <h1 id="access-title" ref={titulo} tabIndex={-1}>{validando ? 'Verificando sessão' : 'Login necessário'}</h1>
-        {validando ? <p role="status">Aguarde enquanto verificamos sua sessão.</p> : (
-          <>
-            <p>Volte para a tela de login e entre com sua conta para acessar esta página.</p>
-            <Link className="home-clear ui-primary" to="/login" replace>Voltar para o login</Link>
-          </>
+        <h1 id="access-title" ref={cabecalho} tabIndex={-1}>{titulo}</h1>
+        <p role={estado === 'validando' ? 'status' : undefined}>{mensagem}</p>
+        {acao && (
+          <Link className="home-clear ui-primary" to={destino} replace>{acao}</Link>
         )}
       </div>
     </main>
   );
 }
 
-function PortalProtegido() {
+function PortalProtegido({ perfil }: { perfil: PerfilOperacional | 'compartilhado' | null }) {
   const { user, token, validandoSessao } = useAuth();
-  if (!user || !token) return <AvisoDeAcesso validando={validandoSessao} />;
+  if (!user || !token) return <AvisoDeAcesso estado={validandoSessao ? 'validando' : 'login'} />;
+  if (perfil !== 'compartilhado' && user.role !== perfil) {
+    return <AvisoDeAcesso estado="negado" destino={inicioDoPerfil(user.role)} />;
+  }
 
   return <PortalLayout user={user} />;
 }
@@ -119,11 +141,17 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/cadastro" element={<Cadastro />} />
         </Route>
-        <Route element={<PortalProtegido />}>
+        <Route element={<PortalProtegido perfil="TECNICO" />}>
           <Route path="/tecnico/home" element={<TecnicoProvider><Home /></TecnicoProvider>} />
+        </Route>
+        <Route element={<PortalProtegido perfil="ADMIN" />}>
           <Route path="/admin" element={<AdminProvider><Admin /></AdminProvider>} />
           <Route path="/admin/pedidos" element={<GerenteProvider perfil="ADMIN"><Gerente /></GerenteProvider>} />
+        </Route>
+        <Route element={<PortalProtegido perfil="GERENTE" />}>
           <Route path="/gerente/home" element={<GerenteProvider perfil="GERENTE"><Gerente /></GerenteProvider>} />
+        </Route>
+        <Route element={<PortalProtegido perfil="compartilhado" />}>
           <Route path="/perfil" element={<PerfilProvider><Perfil /></PerfilProvider>} />
           <Route path="/about" element={
             <main className="home-content" id="about-content" tabIndex={-1} aria-labelledby="about-title">
@@ -149,8 +177,8 @@ function App() {
               </section>
             </main>
           } />
-          <Route path="*" element={null} />
         </Route>
+        <Route path="*" element={<PortalProtegido perfil={null} />} />
       </Routes>
     </BrowserRouter>
   );
